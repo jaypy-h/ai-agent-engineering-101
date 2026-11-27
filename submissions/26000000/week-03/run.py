@@ -4,6 +4,11 @@
   uv run python run.py baseline --dry-run              가짜 모델, 화면만 (API 호출 0)
   uv run python run.py baseline --no-save --limit 1    실제 모델, 화면만 (태스크 1개 = 호출 3번)
   uv run python run.py baseline --runs 3               공식 실행 — results.csv·logs/ 에 기록
+  uv run python run.py baseline --provider anthropic   provider 선택 (openai[기본, OpenRouter] | anthropic | grok)
+  uv run python run.py baseline --provider grok --model <이름>   모델까지 직접 지정
+
+공식 9회는 한 모델로만 돌려요 (README: same model). results.csv 에 다른 모델로 돌린 행이 있으면
+공식 실행을 막아요. 다른 모델은 --no-save 로 시험하세요.
 
 무료 모델은 하루 50회까지라 공식 실행 1회(태스크 6개 × 3명 = 18회)를 하루 2회 정도 돌릴 수 있어요.
 공식 기록은 고치거나 지우지 않아요. 중단된 실행도 숫자를 비우고 note 에 이유를 남겨요.
@@ -101,6 +106,20 @@ def append_result(row: list, path: Path | None = None) -> None:
         w.writerow(row)
 
 
+def model_tag() -> str:
+    return f"{llm.PROVIDER}/{llm.MODEL}"
+
+
+def recorded_models(path: Path | None = None) -> set[str]:
+    """results.csv note 의 model=... 값들. 공식 실행이 한 모델로만 쌓이는지 확인용."""
+    path = path or RESULTS_PATH
+    if not path.is_file():
+        return set()
+    with path.open(encoding="utf-8", newline="") as f:
+        notes = [r.get("note") or "" for r in csv.DictReader(f)]
+    return {w.split("=", 1)[1] for n in notes for w in n.split() if w.startswith("model=")}
+
+
 def run_once(condition: Condition, run_no: int, tasks: list[Task], gold: dict[int, str],
              *, fake: bool = False, save: bool = True) -> list:
     """실행 한 번. 결과 행을 돌려주고, save 면 로그 파일과 results.csv 에 남겨요."""
@@ -133,14 +152,15 @@ def run_once(condition: Condition, run_no: int, tasks: list[Task], gold: dict[in
         except Exception as e:                      # API 최종 실패 등 → 중단된 실행
             err = f"crashed: {type(e).__name__}: {str(e)[:200]}".replace("\n", " ")
             log(f"[crash] {err}")
-            row = [run_no, str(condition), len(tasks), "", "", "", "", err]
+            row = [run_no, str(condition), len(tasks), "", "", "", "", f"model={model_tag()} {err}"]
         else:
             s = score(result.awards, gold)
             for t in tasks:                         # gold 는 채점 뒤 로그에만 나와요
                 who = result.awards[t.id]
                 mark = "ok" if who == gold[t.id] else ("unassigned" if who is None else "MISAWARD")
                 log(f"[score] task {t.id}: award={who} gold={gold[t.id]} {mark}")
-            note = (f"parse_fails={result.parse_fails} api_retries={meter.api_errors} "
+            note = (f"model={model_tag()} "
+                    f"parse_fails={result.parse_fails} api_retries={meter.api_errors} "
                     f"model_calls={meter.iters} tokens={meter.tokens}")
             row = [run_no, str(condition), len(tasks), s["correct"], result.messages,
                    s["unassigned"], s["misawards"], note]
@@ -164,11 +184,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dry-run", action="store_true", help="가짜 모델, 기록 안 함 (API 호출 0)")
     p.add_argument("--no-save", action="store_true", help="실제 모델, 기록 안 함")
     p.add_argument("--limit", type=int, help="앞에서부터 태스크 N개만 (--dry-run·--no-save 에서만)")
+    p.add_argument("--provider", choices=list(llm.PROVIDERS), default="openai",
+                   help="openai(기본, OpenRouter) | anthropic | grok")
+    p.add_argument("--model", help="모델 이름 직접 지정 (없으면 provider 기본 모델)")
     args = p.parse_args(argv)
+
+    llm.configure(args.provider, args.model)     # provider 와 모델을 같이 바꿔요
 
     save = not (args.dry_run or args.no_save)
     if args.limit and save:
         p.error("--limit 은 테스트용이에요. 공식 실행은 태스크 전체로 돌려요 (--no-save 를 같이 주세요)")
+    if save:
+        others = recorded_models() - {model_tag()}
+        if others:
+            p.error(f"results.csv 에 다른 모델 기록이 있어요 {sorted(others)}. 공식 9회는 한 모델로만 — "
+                    f"지금 모델({model_tag()})은 --no-save 로 시험하세요")
 
     tasks, gold = load_tasks()
     if args.limit:

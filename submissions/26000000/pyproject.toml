@@ -3,5 +3,6 @@ name = "aae101-26000000"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.14.0",
     "openai>=3.60.0",
 ]
