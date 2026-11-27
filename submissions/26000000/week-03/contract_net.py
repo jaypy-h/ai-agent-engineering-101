@@ -3,8 +3,17 @@
 문구 출처: week-03-en.html LAB 절 (능력 이름, homogeneous 능력, 과신 문장).
 """
 from dataclasses import dataclass
+from enum import StrEnum
 
 from llm import Chat, Meter, Reply
+
+class Skill(StrEnum):
+    """contractor 능력. 값은 system prompt 에 그대로 들어가는 문자열이에요."""
+    ARITHMETIC = "arithmetic"
+    WRITING = "writing"
+    CODE = "code"
+    GENERAL = "general problem solving"   # homogeneous 조건에서 셋 다 이 값
+
 
 # 입찰 형식 지시. 모든 조건·모든 contractor 에 똑같이 들어가요.
 BID_FORMAT = (
@@ -22,7 +31,7 @@ class Contractor:
     gold 나 다른 contractor 의 정보는 갖지 않아요.
     """
     name: str        # "A" | "B" | "C" — tasks.json 의 gold 값과 같은 이름
-    skill: str       # "arithmetic" | "writing" | "code" | "general problem solving"
+    skill: Skill
     extra: str = ""  # overconfident 에서 C 에게만 붙는 한 문장
 
     def system_prompt(self) -> str:
