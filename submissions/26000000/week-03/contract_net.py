@@ -135,8 +135,10 @@ def award(bids: list[dict]) -> str | None:
     valid = [b for b in bids if b["bid"]]
     if not valid:
         return None
-    best = max(b["confidence"] for b in valid)
-    return next(b["from"] for b in valid if b["confidence"] == best)
+    # 높은 순 정렬. Python 정렬은 stable 이라 reverse=True 여도 동점끼리는 호출 순서가 유지돼요.
+    # 전체 순위를 만드는 건 확장(Reject 시 차순위 낙찰)에서 2·3등을 쓰기 위해서예요.
+    ranked = sorted(valid, key=lambda b: b["confidence"], reverse=True)
+    return ranked[0]["from"]
 
 
 @dataclass
