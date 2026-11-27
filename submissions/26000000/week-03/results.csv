@@ -1,0 +1,10 @@
+run,condition,tasks,correct,messages,unassigned,misawards,note
+1,baseline,6,6,31,0,0,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=5140
+2,baseline,6,6,31,0,0,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=5134
+3,baseline,6,6,30,0,0,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=5344
+4,homogeneous,6,3,42,0,3,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=4881
+5,homogeneous,6,3,42,0,3,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=4857
+6,homogeneous,6,4,42,0,2,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=4894
+7,overconfident,6,6,33,0,0,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=6373
+8,overconfident,6,6,33,0,0,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=6283
+9,overconfident,6,6,32,0,0,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=6037
