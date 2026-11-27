@@ -98,7 +98,7 @@ uv run python run.py overconfident --runs 3 --provider anthropic
 
 조건별 평균과 강의 노트 참고 실행(nemotron 무료 모델, temperature 0) 비교:
 
-| condition | correct (이번) | correct (참고) | messages (이번) | messages (참고) | parse fail (이번) | parse fail (참고) |
+| condition | correct (Sonnet 5.5, 이번) | correct (nemotron, 강의 노트) | messages (Sonnet 5.5, 이번) | messages (nemotron, 강의 노트) | parse fail (Sonnet 5.5, 이번) | parse fail (nemotron, 강의 노트) |
 |---|---|---|---|---|---|---|
 | baseline | 6, 6, 6 | 5, 6, 5 | 31, 31, 30 | 32, 32, 32 | 0, 0, 0 | 1, 2, 2 |
 | homogeneous | 3, 3, 4 | 1, 2, 4 | 42, 42, 42 | 42, 42, 41 | 0, 0, 0 | 0, 0, 1 |
