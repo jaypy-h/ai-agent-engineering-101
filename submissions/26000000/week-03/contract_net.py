@@ -143,7 +143,7 @@ def award(bids: list[dict]) -> str | None:
 
 @dataclass
 class RoundResult:
-    awards: dict = field(default_factory=dict)   # task_id -> 낙찰자 이름 | None
+    awards: dict[int, str | None] = field(default_factory=dict)   # task_id -> 낙찰자 이름 | None
     messages: int = 0       # 공고(contractor 수) + bid=true 입찰 + 낙찰
     parse_fails: int = 0    # parse_bid 가 None 을 돌려준 응답 수
 
