@@ -8,6 +8,7 @@ Week 2 원본에서 바꾼 점:
   - send() 에 재시도 추가 (무료 모델 429 대비). 재시도 횟수는 Meter.api_errors 에 세요.
   - describe() — 로그 첫 줄에 쓸 provider·모델·temperature 문자열.
   - Reply.finish_reason — 응답이 max_tokens 에 잘렸는지 보려고 추가.
+  - Reply.model — 실제로 처리한 모델 이름 (OpenRouter 는 요청 이름과 다를 수 있어요).
 
 provider 선택은 원본과 같아요 (import 할 때 환경 변수로 정해짐):
   ANTHROPIC_API_KEY 있음 -> Anthropic SDK
@@ -44,6 +45,7 @@ class Meter:
 class Reply:
     text: str
     finish_reason: str = ""   # "stop" 이 아니면 잘렸거나 이상한 응답 (예: "length")
+    model: str = ""           # 응답이 알려 준 실제 처리 모델 (요청한 MODEL 과 다를 수 있음)
 
 
 PROVIDER = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "openai"
@@ -118,7 +120,7 @@ class Chat:
         self.meter.add(resp.usage.input_tokens, resp.usage.output_tokens)
         self.messages.append({"role": "assistant", "content": resp.content})
         return Reply("".join(b.text for b in resp.content if b.type == "text"),
-                     resp.stop_reason or "")
+                     resp.stop_reason or "", getattr(resp, "model", "") or "")
 
     def _send_openai(self) -> Reply:
         resp = _get_client().chat.completions.create(
@@ -129,4 +131,5 @@ class Chat:
                        getattr(usage, "completion_tokens", 0))
         msg = resp.choices[0].message
         self.messages.append({"role": "assistant", "content": msg.content or ""})
-        return Reply(msg.content or "", resp.choices[0].finish_reason or "")
+        return Reply(msg.content or "", resp.choices[0].finish_reason or "",
+                     getattr(resp, "model", "") or "")

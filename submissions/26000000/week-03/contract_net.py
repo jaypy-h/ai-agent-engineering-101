@@ -158,6 +158,7 @@ class Manager:
         self.contractors = contractors
         self.meter = meter
         self.log = log
+        self.served_model = None   # 응답이 알려 준 실제 모델. 처음 볼 때와 바뀔 때 로그에 남겨요
 
     def run(self, run_id: int, tasks: list[Task]) -> RoundResult:
         result = RoundResult()
@@ -172,6 +173,10 @@ class Manager:
             bids = []
             for c in self.contractors:
                 reply = c.bid(text, self.meter)        # API 최종 실패는 예외로 올라가요
+                if reply.model and reply.model != self.served_model:
+                    tag = "served" if self.served_model is None else f"CHANGED from {self.served_model}"
+                    self.log(f"[model] {tag} -> {reply.model} (at {cid} {c.name})")
+                    self.served_model = reply.model
                 parsed = parse_bid(reply.text)
                 if parsed is None:
                     result.parse_fails += 1
