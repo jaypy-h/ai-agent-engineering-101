@@ -1,9 +1,9 @@
 """Contract Net runner — 실행 한 번 = 로그 파일 하나 + results.csv 한 줄.
 
 사용법 (week-03 폴더에서, direnv 가 venv·OpenRouter 설정을 켠 상태):
-  python3 run.py baseline --dry-run              가짜 모델, 화면만 (API 호출 0)
-  python3 run.py baseline --no-save --limit 1    실제 모델, 화면만 (태스크 1개 = 호출 3번)
-  python3 run.py baseline --runs 3               공식 실행 — results.csv·logs/ 에 기록
+  uv run python run.py baseline --dry-run              가짜 모델, 화면만 (API 호출 0)
+  uv run python run.py baseline --no-save --limit 1    실제 모델, 화면만 (태스크 1개 = 호출 3번)
+  uv run python run.py baseline --runs 3               공식 실행 — results.csv·logs/ 에 기록
 
 무료 모델은 하루 50회까지라 공식 실행 1회(태스크 6개 × 3명 = 18회)를 하루 2회 정도 돌릴 수 있어요.
 공식 기록은 고치거나 지우지 않아요. 중단된 실행도 숫자를 비우고 note 에 이유를 남겨요.
