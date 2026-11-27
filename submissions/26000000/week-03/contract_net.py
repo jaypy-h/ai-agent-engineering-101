@@ -3,7 +3,8 @@
 문구 출처: week-03-en.html LAB 절 (능력 이름, homogeneous 능력, 과신 문장).
 """
 import json
-from dataclasses import dataclass
+from collections import deque
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 from llm import Chat, Meter, Reply
@@ -75,3 +76,88 @@ def parse_bid(text: str) -> dict | None:
     if not isinstance(bid.get("reason"), str):
         return None
     return {"bid": bid["bid"], "confidence": conf, "reason": bid["reason"]}
+
+
+# ---------------------------------------------------------------- manager
+
+
+@dataclass(frozen=True)
+class Task:
+    """manager·contractor 가 보는 태스크. gold 는 일부러 없어요 — 채점기만 봐요."""
+    id: int
+    desc: str
+
+
+# Smith 1980 Fig. 1 의 공고 네 필드
+ANNOUNCEMENT = (
+    "TASK-ANNOUNCEMENT contract {cid}\n"
+    "task-abstraction: {desc}\n"
+    "eligibility-specification: bid only if the task is in your skill\n"
+    "bid-specification: JSON with bid, confidence (0-100), reason\n"
+    "expiration-time: 1 reply"
+)
+
+
+def award(bids: list[dict]) -> str | None:
+    """bid=true 인 입찰 중 confidence 최댓값. 동점이면 먼저 부른 쪽, 없으면 None (unassigned).
+
+    bids 는 호출 순서대로 들어와야 해요 — 그 순서가 곧 동점 처리 순서예요.
+    """
+    valid = [b for b in bids if b["bid"]]
+    if not valid:
+        return None
+    best = max(b["confidence"] for b in valid)
+    return next(b["from"] for b in valid if b["confidence"] == best)
+
+
+@dataclass
+class RoundResult:
+    awards: dict = field(default_factory=dict)   # task_id -> 낙찰자 이름 | None
+    messages: int = 0       # 공고(contractor 수) + bid=true 입찰 + 낙찰
+    parse_fails: int = 0    # parse_bid 가 None 을 돌려준 응답 수
+
+
+class Manager:
+    """태스크를 deque 에서 하나씩 꺼내 공고 → 입찰 수집 → 낙찰. LLM 이 아니라 코드예요.
+
+    contractors 리스트 순서 = 호출 순서 = 동점 처리 순서.
+    """
+
+    def __init__(self, contractors: list, meter: Meter, log=print):
+        self.contractors = contractors
+        self.meter = meter
+        self.log = log
+
+    def run(self, run_id: int, tasks: list[Task]) -> RoundResult:
+        result = RoundResult()
+        queue = deque(tasks)                       # FIFO, tasks.json 순서 그대로
+        while queue:
+            task = queue.popleft()
+            cid = f"{run_id}-{task.id}"
+            text = ANNOUNCEMENT.format(cid=cid, desc=task.desc)
+            self.log(f"[announce] {cid} -> {[c.name for c in self.contractors]} | {task.desc}")
+            result.messages += len(self.contractors)   # broadcast: contractor 수만큼
+
+            bids = []
+            for c in self.contractors:
+                reply = c.bid(text, self.meter)        # API 최종 실패는 예외로 올라가요
+                parsed = parse_bid(reply.text)
+                if parsed is None:
+                    result.parse_fails += 1
+                    self.log(f"[parse_fail] {cid} {c.name} finish={reply.finish_reason} "
+                             f"raw={reply.text[:300]!r}")
+                    continue
+                b = {"in_reply_to": cid, "from": c.name, **parsed}
+                self.log(f"[bid] {json.dumps(b, ensure_ascii=False)}")
+                if b["bid"]:
+                    result.messages += 1               # 유효 입찰 1건 = 메시지 1
+                bids.append(b)
+
+            winner = award(bids)
+            result.awards[task.id] = winner
+            if winner is None:
+                self.log(f"[unassigned] {cid}")
+            else:
+                result.messages += 1                   # 낙찰 1건 = 메시지 1
+                self.log(f"[award] {cid} -> {winner}")
+        return result
