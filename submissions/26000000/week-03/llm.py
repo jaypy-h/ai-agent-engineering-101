@@ -7,6 +7,7 @@ Week 2 원본에서 바꾼 점:
   - max_tokens 를 두 경로 모두에 넘겨요 (원본은 Anthropic 경로에만 1024 고정).
   - send() 에 재시도 추가 (무료 모델 429 대비). 재시도 횟수는 Meter.api_errors 에 세요.
   - describe() — 로그 첫 줄에 쓸 provider·모델·temperature 문자열.
+  - Reply.finish_reason — 응답이 max_tokens 에 잘렸는지 보려고 추가.
 
 provider 선택은 원본과 같아요 (import 할 때 환경 변수로 정해짐):
   ANTHROPIC_API_KEY 있음 -> Anthropic SDK
@@ -42,6 +43,7 @@ class Meter:
 @dataclass
 class Reply:
     text: str
+    finish_reason: str = ""   # "stop" 이 아니면 잘렸거나 이상한 응답 (예: "length")
 
 
 PROVIDER = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "openai"
@@ -115,7 +117,8 @@ class Chat:
             system=self.system, messages=self.messages)
         self.meter.add(resp.usage.input_tokens, resp.usage.output_tokens)
         self.messages.append({"role": "assistant", "content": resp.content})
-        return Reply("".join(b.text for b in resp.content if b.type == "text"))
+        return Reply("".join(b.text for b in resp.content if b.type == "text"),
+                     resp.stop_reason or "")
 
     def _send_openai(self) -> Reply:
         resp = _get_client().chat.completions.create(
@@ -126,4 +129,4 @@ class Chat:
                        getattr(usage, "completion_tokens", 0))
         msg = resp.choices[0].message
         self.messages.append({"role": "assistant", "content": msg.content or ""})
-        return Reply(msg.content or "")
+        return Reply(msg.content or "", resp.choices[0].finish_reason or "")
