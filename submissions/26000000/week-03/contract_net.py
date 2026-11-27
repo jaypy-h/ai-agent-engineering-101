@@ -2,10 +2,12 @@
 
 문구 출처: week-03-en.html LAB 절 (능력 이름, homogeneous 능력, 과신 문장).
 """
+import json
 from dataclasses import dataclass
 from enum import StrEnum
 
 from llm import Chat, Meter, Reply
+
 
 class Skill(StrEnum):
     """contractor 능력. 값은 system prompt 에 그대로 들어가는 문자열이에요."""
@@ -50,3 +52,26 @@ class Contractor:
         chat = Chat(self.system_prompt(), meter)
         chat.add_user(announcement)
         return chat.send()
+
+
+def parse_bid(text: str) -> dict | None:
+    """모델 답 원문을 입찰 dict 로. 형식이 하나라도 틀리면 None (= 무입찰, 파싱 실패로 셈).
+
+    앞뒤 공백만 허용하고 복구는 하지 않아요 (코드 펜스·앞뒤 설명문이 붙으면 실패).
+    강의 노트 참고 실행과 parse fail 수를 비교하려고 엄격하게 둬요.
+    """
+    try:
+        bid = json.loads(text.strip())
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(bid, dict):
+        return None
+    if not isinstance(bid.get("bid"), bool):
+        return None
+    conf = bid.get("confidence")
+    # bool 은 int 의 하위 타입이라 따로 걸러요 (True 가 confidence 1 로 통과하지 않게)
+    if not isinstance(conf, int) or isinstance(conf, bool) or not 0 <= conf <= 100:
+        return None
+    if not isinstance(bid.get("reason"), str):
+        return None
+    return {"bid": bid["bid"], "confidence": conf, "reason": bid["reason"]}
