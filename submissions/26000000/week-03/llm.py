@@ -57,16 +57,16 @@ PROVIDERS = {
         base_url=os.environ.get("OPENAI_BASE_URL", "https://openrouter.ai/api/v1"),
         model=os.environ.get("AGENT_MODEL", "nvidia/nemotron-3.5-lightning:free"),
         temperature=True, max_tokens=1024),
-    # Claude Opus 5.5 는 temperature 를 보내면 400 이에요 (claude-api 문서, 2026-11 기준).
+    # Claude Sonnet 5.5 는 temperature 를 기본값이 아닌 값으로 보내면 400 이에요 (claude-api 문서, 2026-11 기준).
     # thinking 이 항상 켜져 있어 그 토큰도 max_tokens 에 들어가니 넉넉히 잡아요.
     "anthropic": dict(
         sdk="anthropic", key_env="AGENT_ANTHROPIC_API_KEY", base_url=None,
-        model="claude-opus-5-5", temperature=False, max_tokens=16000),
+        model="claude-sonnet-5-5", temperature=False, max_tokens=16000),
     # xAI (OpenAI 호환). 모델 이름은 docs.x.ai/docs/models 에서 2026-11-27 확인.
-    # 주소·키 이름은 그 페이지에 없어 미확인 — 첫 호출로 확인 필요.
+    # 주소·키 이름, grok-4.7 이 temperature 를 받는지는 그 페이지에 없어 미확인 — 첫 호출로 확인 필요.
     "grok": dict(
         sdk="openai", key_env="AGENT_XAI_API_KEY", base_url="https://api.x.ai/v1",
-        model="grok-4.20-0309-non-reasoning", temperature=True, max_tokens=1024),
+        model="grok-4.7", temperature=True, max_tokens=1024),
 }
 
 RETRIES = 3              # 첫 시도 + 재시도 3번
