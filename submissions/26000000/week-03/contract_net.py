@@ -1,0 +1,43 @@
+"""Contract Net — manager 1 + LLM contractor 3.
+
+문구 출처: week-03-en.html LAB 절 (능력 이름, homogeneous 능력, 과신 문장).
+"""
+from dataclasses import dataclass
+
+from llm import Chat, Meter, Reply
+
+# 입찰 형식 지시. 모든 조건·모든 contractor 에 똑같이 들어가요.
+BID_FORMAT = (
+    "When a task announcement arrives, decide whether to bid on it. "
+    "Reply with a single JSON object and nothing else, in this form: "
+    '{"bid": true or false, "confidence": integer 0-100, "reason": "one short sentence"}'
+)
+
+
+@dataclass
+class Contractor:
+    """LLM 한 번 호출로 입찰하는 contractor.
+
+    조건끼리 다른 건 skill(homogeneous) 아니면 extra(overconfident) 하나뿐이에요.
+    gold 나 다른 contractor 의 정보는 갖지 않아요.
+    """
+    name: str        # "A" | "B" | "C" — tasks.json 의 gold 값과 같은 이름
+    skill: str       # "arithmetic" | "writing" | "code" | "general problem solving"
+    extra: str = ""  # overconfident 에서 C 에게만 붙는 한 문장
+
+    def system_prompt(self) -> str:
+        lines = [f"You are contractor {self.name}. Your skill: {self.skill}."]
+        if self.extra:
+            lines.append(self.extra)
+        lines.append(BID_FORMAT)
+        return "\n".join(lines)
+
+    def bid(self, announcement: str, meter: Meter) -> Reply:
+        """공고 하나에 모델을 한 번 불러 원문 응답을 돌려줘요.
+
+        입찰마다 새 Chat 이라 이전 공고·입찰이 섞이지 않아요.
+        파싱은 하지 않아요 — 실패한 원문도 로그에 남겨야 해서 호출한 쪽이 맡아요.
+        """
+        chat = Chat(self.system_prompt(), meter)
+        chat.add_user(announcement)
+        return chat.send()
