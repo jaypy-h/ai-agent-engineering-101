@@ -81,12 +81,14 @@ class FakeContractor:
 
 
 def next_run_number(path: Path | None = None) -> int:
+    """results.csv 의 run 열 최댓값 + 1. 파일이 없거나 비어 있으면 1."""
     path = path or RESULTS_PATH
     if not path.is_file():
         return 1
     with path.open(encoding="utf-8", newline="") as f:
-        rows = [r for r in csv.reader(f) if any(c.strip() for c in r)]
-    return len(rows)          # 헤더 1줄 + 기존 실행 n줄 → 다음 번호 n+1
+        # DictReader 는 헤더를 열 이름으로 쓰고 데이터 행만 돌려줘요. 중단된 실행도 run 은 채워져 있어요.
+        runs = [int(r["run"]) for r in csv.DictReader(f) if (r.get("run") or "").strip()]
+    return max(runs, default=0) + 1
 
 
 def append_result(row: list, path: Path | None = None) -> None:
