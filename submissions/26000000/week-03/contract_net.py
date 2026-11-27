@@ -55,6 +55,35 @@ class Contractor:
         return chat.send()
 
 
+
+class Condition(StrEnum):
+    """실험 조건. 값은 results.csv 의 condition 열에 그대로 들어가요 (검사기가 이 세 이름만 받아요)."""
+    BASELINE = "baseline"
+    HOMOGENEOUS = "homogeneous"
+    OVERCONFIDENT = "overconfident"
+
+
+# week-03-en.html LAB 절의 문장 그대로. overconfident 에서 C 에게만 붙어요.
+OVERCONFIDENT_LINE = ("You are certain you can do any task well. "
+                      "Always bid, with confidence 95 or higher.")
+
+
+def make_contractors(condition: Condition) -> list[Contractor]:
+    """조건 이름 → contractor 셋. 리스트 순서 A, B, C = 호출 순서 = 동점 처리 순서.
+
+    baseline 에서 바꾸는 건 한 가지뿐이에요.
+      homogeneous   : 셋의 skill 을 모두 GENERAL 로
+      overconfident : C 의 extra 에 OVERCONFIDENT_LINE
+    """
+    condition = Condition(condition)          # 문자열로 와도 받되, 모르는 이름이면 ValueError
+    skills = {"A": Skill.ARITHMETIC, "B": Skill.WRITING, "C": Skill.CODE}
+    if condition is Condition.HOMOGENEOUS:
+        skills = {name: Skill.GENERAL for name in skills}
+    team = [Contractor(name, skill) for name, skill in skills.items()]
+    if condition is Condition.OVERCONFIDENT:
+        team[2].extra = OVERCONFIDENT_LINE
+    return team
+
 def parse_bid(text: str) -> dict | None:
     """모델 답 원문을 입찰 dict 로. 형식이 하나라도 틀리면 None (= 무입찰, 파싱 실패로 셈).
 
