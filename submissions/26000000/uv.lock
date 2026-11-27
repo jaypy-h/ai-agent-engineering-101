@@ -3,7 +3,7 @@ revision = 3
 requires-python = ">=3.12"
 
 [[package]]
-name = "aae101-26599001"
+name = "aae101-26000000"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
