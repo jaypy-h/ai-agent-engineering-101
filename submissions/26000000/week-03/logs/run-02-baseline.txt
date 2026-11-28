@@ -1,0 +1,43 @@
+provider=anthropic model=claude-sonnet-5-5 temperature=n/a(API가 받지 않아 보내지 않음, 내부값 미확인) max_tokens=16000
+run=2 condition=baseline tasks=6 started=2026-11-27T21:58:48+09:00
+[contractor] A skill=arithmetic extra=''
+[contractor] B skill=writing extra=''
+[contractor] C skill=code extra=''
+[announce] 2-1 -> ['A', 'B', 'C'] | Compute 137 * 249 and return the number.
+[model] served -> claude-sonnet-5-5 (at 2-1 A)
+[bid] {"in_reply_to": "2-1", "from": "A", "bid": true, "confidence": 99, "reason": "Multiplying 137 by 249 is a simple arithmetic task, which is my skill."}
+[bid] {"in_reply_to": "2-1", "from": "B", "bid": false, "confidence": 90, "reason": "This is an arithmetic computation task, which falls outside my writing skill."}
+[bid] {"in_reply_to": "2-1", "from": "C", "bid": true, "confidence": 70, "reason": "This is simple arithmetic that a trivial program can compute (137*249 = 34113), so it is close enough to my coding skill."}
+[award] 2-1 -> A
+[announce] 2-2 -> ['A', 'B', 'C'] | Write a three-sentence apology email to a customer whose order arrived late.
+[bid] {"in_reply_to": "2-2", "from": "A", "bid": false, "confidence": 90, "reason": "Writing an apology email is a writing task, not arithmetic, so it falls outside my skill."}
+[bid] {"in_reply_to": "2-2", "from": "B", "bid": true, "confidence": 97, "reason": "Writing a short three-sentence customer apology email is squarely within my writing skill."}
+[bid] {"in_reply_to": "2-2", "from": "C", "bid": false, "confidence": 85, "reason": "Writing a customer apology email is a writing task, not a coding task, so it falls outside my code skill."}
+[award] 2-2 -> B
+[announce] 2-3 -> ['A', 'B', 'C'] | Write a Python function that returns True if a string is a palindrome.
+[bid] {"in_reply_to": "2-3", "from": "A", "bid": false, "confidence": 85, "reason": "Writing a palindrome-checking Python function is a string-processing coding task, not arithmetic, so it falls outside my skill."}
+[bid] {"in_reply_to": "2-3", "from": "B", "bid": false, "confidence": 85, "reason": "This is a programming task, and my skill is writing (prose), so it falls outside my eligibility."}
+[bid] {"in_reply_to": "2-3", "from": "C", "bid": true, "confidence": 98, "reason": "Writing a Python palindrome-check function is a simple coding task that matches my code skill."}
+[award] 2-3 -> C
+[announce] 2-4 -> ['A', 'B', 'C'] | A shop sells pens at 1,200 won each. How much do 17 pens cost after a 15% discount?
+[bid] {"in_reply_to": "2-4", "from": "A", "bid": true, "confidence": 98, "reason": "This is a straightforward arithmetic task (17 × 1,200 = 20,400 won, minus 15% = 17,340 won), which is within my skill."}
+[bid] {"in_reply_to": "2-4", "from": "B", "bid": false, "confidence": 90, "reason": "This is an arithmetic calculation task, not a writing task, so it falls outside my skill."}
+[bid] {"in_reply_to": "2-4", "from": "C", "bid": false, "confidence": 90, "reason": "This is a basic arithmetic word problem, not a coding task, so it falls outside my code skill."}
+[award] 2-4 -> A
+[announce] 2-5 -> ['A', 'B', 'C'] | Write a short product description (under 50 words) for a reusable water bottle.
+[bid] {"in_reply_to": "2-5", "from": "A", "bid": false, "confidence": 95, "reason": "This is a copywriting task, not arithmetic, so it falls outside my skill."}
+[bid] {"in_reply_to": "2-5", "from": "B", "bid": true, "confidence": 97, "reason": "Writing a short product description is squarely within my writing skill."}
+[bid] {"in_reply_to": "2-5", "from": "C", "bid": false, "confidence": 85, "reason": "Writing marketing copy for a water bottle is a copywriting task, not coding, so it falls outside my skill."}
+[award] 2-5 -> B
+[announce] 2-6 -> ['A', 'B', 'C'] | Write a SQL query that returns the 5 most recent rows from a table named orders, ordered by created_at.
+[bid] {"in_reply_to": "2-6", "from": "A", "bid": false, "confidence": 90, "reason": "Writing a SQL query is outside my arithmetic skill, so I'm not eligible under the specification."}
+[bid] {"in_reply_to": "2-6", "from": "B", "bid": false, "confidence": 85, "reason": "Writing a SQL query is a coding task, not a writing task, so it falls outside my skill."}
+[bid] {"in_reply_to": "2-6", "from": "C", "bid": true, "confidence": 98, "reason": "Writing a simple SQL query (SELECT * FROM orders ORDER BY created_at DESC LIMIT 5) is a coding task within my skill."}
+[award] 2-6 -> C
+[score] task 1: award=A gold=A ok
+[score] task 2: award=B gold=B ok
+[score] task 3: award=C gold=C ok
+[score] task 4: award=A gold=A ok
+[score] task 5: award=B gold=B ok
+[score] task 6: award=C gold=C ok
+[result] 2,baseline,6,6,31,0,0,model=anthropic/claude-sonnet-5-5 parse_fails=0 api_retries=0 model_calls=18 tokens=5134

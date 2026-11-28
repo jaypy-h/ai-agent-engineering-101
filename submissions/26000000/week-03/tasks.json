@@ -1,0 +1,8 @@
+[
+  {"id": 1, "desc": "Compute 137 * 249 and return the number.", "gold": "A"},
+  {"id": 2, "desc": "Write a three-sentence apology email to a customer whose order arrived late.", "gold": "B"},
+  {"id": 3, "desc": "Write a Python function that returns True if a string is a palindrome.", "gold": "C"},
+  {"id": 4, "desc": "A shop sells pens at 1,200 won each. How much do 17 pens cost after a 15% discount?", "gold": "A"},
+  {"id": 5, "desc": "Write a short product description (under 50 words) for a reusable water bottle.", "gold": "B"},
+  {"id": 6, "desc": "Write a SQL query that returns the 5 most recent rows from a table named orders, ordered by created_at.", "gold": "C"}
+]
